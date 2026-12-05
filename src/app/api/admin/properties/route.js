@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { auth0 } from '@/lib/auth0';
 import { AMENITIES, CATEGORIES, FACINGS } from '@/lib/domain';
-import { createAdminProperty } from '@/lib/supabase';
+import { createAdminProperty, isAuthorizedAdmin } from '@/lib/supabase';
 
 function parseForm(fd) {
   const get = (k) => String(fd.get(k) || '').trim();
@@ -45,6 +45,8 @@ function parseForm(fd) {
 export async function POST(request) {
   const session = await auth0.getSession();
   if (!session) return NextResponse.json({ ok: false, error: 'Unauthorized' }, { status: 401 });
+  const authCheck = await isAuthorizedAdmin(session.user?.email);
+  if (!authCheck.ok) return NextResponse.json({ ok: false, error: authCheck.reason }, { status: 403 });
 
   try {
     const fd = await request.formData();

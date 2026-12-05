@@ -1,19 +1,36 @@
 import Link from 'next/link';
 import { auth0 } from '@/lib/auth0';
+import { isAuthorizedAdmin } from '@/lib/supabase';
 
 export function AdminAuthGate() {
   return (
     <div className="login-wrap">
       <div className="login-card">
         <h1 style={{ fontSize: '1.6rem', margin: 0 }}>InfinityProp Admin</h1>
-        <p className="muted">Sign in with Auth0 to create property listings, edit confidential non-public records, and manage leads.</p>
+        <p className="muted">Single-admin portal. Sign in with your authorized Auth0 admin account to manage listings and confidential records.</p>
         <div style={{ display: 'grid', gap: '.7rem' }}>
-          <a className="btn btn-block" href="/auth/login?returnTo=/admin">Login with Auth0</a>
-          <a className="btn btn-outline btn-block" href="/auth/login?screen_hint=signup&returnTo=/admin">Signup</a>
+          <a className="btn btn-block" href="/auth/login?returnTo=/admin">Admin Login</a>
         </div>
         <p className="small muted" style={{ margin: 0, textAlign: 'center' }}>
           <Link href="/">Return to public website &rarr;</Link>
         </p>
+      </div>
+    </div>
+  );
+}
+
+export function AdminUnauthorizedGate({ email, reason }) {
+  return (
+    <div className="login-wrap">
+      <div className="login-card">
+        <h1 style={{ fontSize: '1.5rem', margin: 0, color: 'var(--rose)' }}>Access Restricted</h1>
+        <p className="muted" style={{ margin: 0 }}>
+          Signed in as <strong>{email}</strong>. {reason}
+        </p>
+        <div style={{ display: 'grid', gap: '.7rem' }}>
+          <a className="btn btn-block" href="/auth/logout">Logout</a>
+          <Link className="btn btn-outline btn-block" href="/">Back to public website</Link>
+        </div>
       </div>
     </div>
   );
@@ -24,6 +41,9 @@ export default async function AdminShell({ activePath = '/admin', children }) {
   if (!session) return <AdminAuthGate />;
 
   const user = session.user || {};
+  const authCheck = await isAuthorizedAdmin(user.email);
+  if (!authCheck.ok) return <AdminUnauthorizedGate email={user.email} reason={authCheck.reason} />;
+
   return (
     <div className="admin-shell">
       <aside className="admin-side">

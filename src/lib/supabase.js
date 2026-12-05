@@ -283,6 +283,31 @@ export async function createLead(input) {
 
 // ---------------- ADMIN ONLY QUERIES (Authenticated via Auth0) ----------------
 
+export async function isAuthorizedAdmin(email) {
+  const clean = String(email || '').trim().toLowerCase();
+  if (!clean) return { ok: false, reason: 'Missing account email.' };
+
+  const pinned = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+  if (pinned) {
+    return clean === pinned
+      ? { ok: true, adminEmail: pinned }
+      : { ok: false, reason: 'Single-admin demo mode: this account is not authorized.' };
+  }
+
+  const sb = getSupabase();
+  if (!sb) return { ok: true, adminEmail: clean };
+
+  const { data } = await sb.from('settings').select('value').eq('key', 'primary_admin_email').maybeSingle();
+  const existing = String(data?.value || '').trim().toLowerCase();
+  if (!existing) {
+    await sb.from('settings').upsert({ key: 'primary_admin_email', value: clean }, { onConflict: 'key' });
+    return { ok: true, adminEmail: clean };
+  }
+  return clean === existing
+    ? { ok: true, adminEmail: existing }
+    : { ok: false, reason: `Single-admin demo mode: only ${existing} is authorized.` };
+}
+
 export async function getAdminDashboardStats() {
   const sb = getSupabase();
   if (!sb) return { schemaOk: false, propsCount: 0, published: 0, drafts: 0, sold: 0, leadsCount: 0, freshLeads: 0, recentLeads: [] };
