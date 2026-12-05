@@ -57,8 +57,8 @@ export const LEAD_STATUSES = {
 export const DEFAULT_SETTINGS = {
   site_name: 'InfinityProp',
   tagline: 'Residential, commercial and agricultural properties',
-  phone: '+1 (555) 234-5678',
-  whatsapp: '15552345678',
+  phone: '+91 8466908705',
+  whatsapp: '918466908705',
   email: 'hello@infinityprop.example',
   address: '120 Market Avenue, Suite 400',
   office_hours: 'Mon to Sat, 9:30 am to 6:30 pm',
@@ -93,8 +93,11 @@ export function slugify(s) {
 export function normalizePhone(raw) {
   const s = String(raw || '').trim();
   let d = s.replace(/\D/g, '');
-  if (d.length >= 8 && d.length <= 15) return s.startsWith('+') ? `+${d}` : d.length === 10 ? `+1${d}` : `+${d}`;
-  return null;
+  if (s.startsWith('+')) return d.length >= 8 && d.length <= 15 ? `+${d}` : null;
+  if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  if (/^[6-9]\d{9}$/.test(d)) return `+91${d}`;
+  if (d.length === 10) return `+1${d}`;
+  return d.length >= 8 && d.length <= 15 ? `+${d}` : null;
 }
 
 export function validEmail(e) {

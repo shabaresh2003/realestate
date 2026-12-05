@@ -44,7 +44,7 @@ export default function EnquiryForm({ propertyId = '', defaultMsg = '', sourceNa
       <input type="hidden" name="ts" value={String(Date.now())} />
       <div className="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabIndex={-1} autoComplete="off" /></label></div>
       <label>Your name <input name="name" required autoComplete="name" /></label>
-      <label>Phone number <input name="phone" type="tel" required autoComplete="tel" placeholder="+1 555 234 5678" /></label>
+      <label>Phone number <input name="phone" type="tel" required autoComplete="tel" placeholder="+91 8466908705" /></label>
       <label>Email (optional) <input name="email" type="email" autoComplete="email" /></label>
       <label>Message <textarea name="message" rows={3} defaultValue={defaultMsg} /></label>
       {status.text && <p className={`form-msg ${status.type}`}>{status.text}</p>}

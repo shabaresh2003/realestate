@@ -99,7 +99,7 @@ export async function handleChat(body, meta) {
       return reply('Okay, cancelled. What else can I help with?', { options: MAIN_OPTIONS, ctx });
     }
     const phone = normalizePhone(text);
-    if (!phone) return reply('Please enter a valid phone number (e.g. 9876543210 or +15551234567).', { ctx });
+    if (!phone) return reply('Please enter a valid phone number (e.g. 8466908705 or +91 8466908705).', { ctx });
     const interest = ctx.interest || describe(ctx);
     const out = await createLead({
       name: ctx.name,
